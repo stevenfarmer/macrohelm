@@ -1,0 +1,2 @@
+#pragma once
+#define SERIAL_NUMBER_USE_HARDWARE_ID TRUE

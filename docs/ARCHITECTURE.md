@@ -1,0 +1,5 @@
+# Architecture
+
+Portable key actions remain standard USB keyboard/media reports; stock Vial Web uses standard Vial HID. The MacroHelm editor and CLI use a versioned CDK vendor HID extension for OLED label and timing settings. No account, server or resident app is required. The user chooses the device, physically unlocks it, releases keys, and confirms a write; firmware validates the expected keycode and readback.
+
+Firmware is an overlay on pinned Vial-QMK. Board profiles define pin mapping, matrix, geometry and device ID. Current browser and firmware are Corne-specific; extension requires a tested adapter, not just a new picture. Future optional local runtime will execute typed OBS/audio/allowlisted app actions from a separate key-event channel. No arbitrary shell, global keyhook or mandatory online service. Local credentials and machine profiles stay local. The public editor hides the future host integration controls. No live action service or companion installer is provided. Machine resources, pairing and authentication require separate qualification.

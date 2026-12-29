@@ -1,0 +1,57 @@
+{
+  "name": "Corne Classic Deck Right (dev)",
+  "vendorId": "0xFEED",
+  "productId": "0xC032",
+  "matrix": {
+    "rows": 4,
+    "cols": 6
+  },
+  "layouts": {
+    "keymap": [
+      [
+        "0,5",
+        "0,4",
+        "0,3",
+        "0,2",
+        "0,1",
+        "0,0"
+      ],
+      [
+        "1,5",
+        "1,4",
+        "1,3",
+        "1,2",
+        "1,1",
+        "1,0"
+      ],
+      [
+        "2,5",
+        "2,4",
+        "2,3",
+        "2,2",
+        "2,1",
+        "2,0"
+      ],
+      [
+        {
+          "h": 1.5
+        },
+        "3,5",
+        "3,4",
+        "3,3"
+      ]
+    ]
+  },
+  "customKeycodes": [
+    {
+      "title": "Previous OLED column",
+      "shortName": "OLED\nPREV",
+      "name": "OLED_PREV"
+    },
+    {
+      "title": "Next OLED column",
+      "shortName": "OLED\nNEXT",
+      "name": "OLED_NEXT"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+#hostPanel [hidden]{display:none!important} #hostPanel textarea{width:100%;max-width:100%;color:inherit;background:#252a35;font:inherit;padding:10px} #hostIntents{display:grid;gap:6px;margin:.5em 0} #hostIntents button{text-align:left} #hostIntents button[aria-pressed=true]{outline:2px solid var(--accent)} #hostPanel pre{white-space:pre-wrap;overflow-wrap:anywhere}

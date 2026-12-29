@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "device": {
+    "side": "right",
+    "port": "COM7",
+    "serial": "vial:f64c2b3c-R"
+  },
+  "obs": {
+    "port": 4455,
+    "scenes": {
+      "brb": "BRB"
+    },
+    "inputs": {
+      "mic": "DemoMic"
+    }
+  },
+  "apps": {
+    "editor": {
+      "path": "C:\\ExampleOnly\\Editor.exe",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "clips": {
+    "ding": {
+      "path": "C:\\ExampleOnly\\Ding.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "bindings": [
+    {
+      "event": 0,
+      "kind": "obs.scene",
+      "target": "brb"
+    },
+    {
+      "event": 1,
+      "kind": "obs.mute",
+      "target": "mic",
+      "value": true
+    },
+    {
+      "event": 2,
+      "kind": "obs.mute",
+      "target": "mic",
+      "value": false
+    },
+    {
+      "event": 3,
+      "kind": "sound.play",
+      "target": "ding",
+      "retrigger": "ignore"
+    },
+    {
+      "event": 4,
+      "kind": "sound.stop",
+      "target": "ding"
+    },
+    {
+      "event": 5,
+      "kind": "launch",
+      "target": "editor"
+    }
+  ]
+}

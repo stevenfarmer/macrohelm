@@ -1,0 +1,38 @@
+name: Validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/stage_pages.py _pages
+      - run: node site/configurator/build-host-preview.mjs
+      - run: node --test site/configurator/host-plan-test.mjs site/configurator/host-ui-test.mjs site/configurator/test.mjs site/configurator/ui-test.mjs site/configurator/physical-view-test.mjs site/configurator/profile-test.mjs site/configurator/orientation-test.mjs site/configurator/orientation-ui-test.mjs site/configurator/bundle-test.mjs site/configurator/native-read-test.mjs site/configurator/bundle-ui-test.mjs tools/bundle-cli-test.mjs site/demo.test.mjs
+      - run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - run: bash tests/firmware/run.sh
+      - run: bash tests/firmware-v3/run.sh
+      - run: bash tests/firmware-v4-oled-c/run.sh
+  firmware:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container: ghcr.io/qmk/qmk_cli@sha256:2dc05fc9f32efebd6b05c2b8676ee548358bc7e151e9dbf4dac6b6eed4513b07
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: git config --global --add safe.directory "$(pwd)"
+      - run: bash firmware/build.sh

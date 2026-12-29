@@ -1,0 +1,5 @@
+# Security and privacy
+
+No stable release yet. Report vulnerabilities privately with GitHub private vulnerability reporting when enabled; otherwise open a non-sensitive issue requesting a private disclosure channel. Never post credentials or exploit details publicly. Static browser code has no analytics or remote configuration server. One HID client at a time; physical unlock and readback protect label/timing changes. USB identity matching is not cryptographic authentication. Production release requires USB identity, broader migration, power-loss and normal input qualification. The standalone preview is explicitly limited to tested assemblies; no production USB allocation or complete durability qualification is claimed. Free eligible code/dependency/secret checks planned.
+
+See [Threat model and release acceptance](docs/THREAT-MODEL.md). Live host actions are not part of this preview. Portable bundles are private, unencrypted, SHA-256 integrity-checked rather than authenticated; imported metadata never grants local authority.

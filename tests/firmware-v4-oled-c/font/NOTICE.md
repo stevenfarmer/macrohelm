@@ -1,0 +1,1 @@
+Pinned upstream Vial-QMK font fixture glcdfont.c, copied unchanged from drivers/oled/glcdfont.c at dd43959ae5c08d8a28d38a1acf7b04e86b14a344. The Helidox 8x6 font includes QMK logo and credits in the original source. Used solely as a build/test fixture; inherited repository GPL terms (see root LICENSE and NOTICE).

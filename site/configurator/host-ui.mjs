@@ -1,0 +1,34 @@
+// GPL-2.0-or-later. Shared static section for public portable planning and local preview.
+import {HostPlan,draftIntent,parseIntents,describeIntent,inspectSelectedFile} from "./host-plan.mjs";
+const $=id=>document.getElementById(id),panel=$("hostPanel"),plan=new HostPlan();
+const local=panel.dataset.local==="true"&&globalThis.location?.protocol==="file:"; // no local resources on any hosted origin
+let chosenFile=null,fileGeneration=0,review=null;
+const say=s=>$("hostPlanStatus").textContent=s;
+const event=()=>Number($("hostEvent").value),kind=()=>$("hostKind").value;
+function option(value,text){const x=document.createElement("option");x.value=String(value);x.textContent=text;return x;}
+function opts(id,rows){$(id).replaceChildren(...rows.map(([v,t])=>option(v,t)));$(id).value=String(rows[0]?.[0]??"");}
+function resetReview(){review=null;$("hostApprove").disabled=true;$("hostSimulate").disabled=true;$("hostReviewText").textContent="No reviewed action.";$("hostResult").textContent="No simulated actions.";}
+function resetFile(){fileGeneration++;chosenFile=null;$("hostFile").value="";$("hostFileStatus").textContent="No file read.";}
+function syncLocal(){if(!local)return;const selected=plan.profile.intents.some(x=>x.event===event());$("hostBind").disabled=!plan.context||!selected;$("hostReview").disabled=!plan.context||!plan.resources.has(event());try{plan.machine();$("hostLocalExport").disabled=!plan.profile.intents.length;}catch{$("hostLocalExport").disabled=true;}}
+function show(){const rows=plan.profile.intents.map(b=>{const x=document.createElement("button");x.textContent=`${$("hostNew")?"":"Event "+b.event+": "}${describeIntent(b)}${local?(plan.resources.has(b.event)?" · local resource selected":" · not bound"):""}`;x.setAttribute("aria-pressed",String(b.event===event()));x.addEventListener("click",()=>{$("hostEvent").value=String(b.event);selectCurrent();});return x});$("hostIntents").replaceChildren(...rows);$("hostPortable").value=JSON.stringify(plan.portable(),null,2);$("hostExport").disabled=!rows.length;syncLocal();}
+function actionOptions(){const k=kind();$("hostValueWrap").hidden=!(["obs.mute","sound.play"].includes(k));opts("hostValue",k==="obs.mute"?[["true","Mute"],["false","Unmute"]]:k==="sound.play"?[["ignore","Ignore while playing"],["restart","Restart clip"]]:[]);}
+function selectCurrent(){resetReview();resetFile();$("hostPath").value="";$("hostObsName").value="";const b=plan.profile.intents.find(x=>x.event===event());$("hostSelected").textContent=b?`Event ${b.event}: ${describeIntent(b)}`:"No selected action.";$("hostObsNameWrap").hidden=!b?.kind.startsWith("obs.");$("hostFileWrap").hidden=!b||b.kind.startsWith("obs.");if(b){$("hostKind").value=b.kind;$("hostAlias").value=b.intent;actionOptions();if(b.kind==="obs.mute")$("hostValue").value=String(b.value);if(b.kind==="sound.play")$("hostValue").value=b.retrigger;}else{$("hostAlias").value="";} syncLocal(); }
+function safe(fn){return async()=>{try{await fn()}catch(e){say("Not applied: "+e.message);resetReview();}};}
+function download(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+opts("hostEvent",Array.from({length:32},(_,i)=>[i,`Event ${i}`]));actionOptions();$("hostLocal").hidden=!local;$("hostWebNote").hidden=local;show();selectCurrent();
+$("hostNew")?.addEventListener("click",safe(()=>{const used=new Set(plan.profile.intents.map(i=>i.event));const next=Array.from({length:32},(_,i)=>i).find(i=>!used.has(i));if(next===undefined)throw Error("All portable action slots are in use");$("hostEvent").value=String(next);selectCurrent();say("New action draft. Choose an action and name its resource.");}));
+$("hostKind").addEventListener("change",()=>{actionOptions();resetReview();});$("hostEvent").addEventListener("change",selectCurrent);
+$("hostAdd").addEventListener("click",safe(()=>{const k=kind(),v=k==="obs.mute"?$("hostValue").value==="true":$("hostValue").value;plan.setIntent(draftIntent(event(),k,$("hostAlias").value,v));show();selectCurrent();say("Portable intent staged. No device writes.");}));
+$("hostRemove").addEventListener("click",safe(()=>{plan.remove(event());show();selectCurrent();say("Removed from draft. No device writes.");}));
+$("hostImport").addEventListener("click",safe(()=>{const x=parseIntents($("hostPortable").value);plan.replace(x);show();selectCurrent();say("Validated portable metadata only; no local resources or approvals imported.");}));
+$("hostExport").addEventListener("click",safe(()=>download(plan.portable(),"macrohelm-host-intents.json")));
+if(local){
+ $("hostContext").addEventListener("click",safe(()=>{plan.setContext($("hostSide").value,$("hostPort").value,Number($("hostObsPort").value));resetReview();syncLocal();say("Local selection staged, not paired.");}));
+ for(const id of ["hostSide","hostPort","hostObsPort"])$(id).addEventListener("input",()=>{plan.context=null;plan.resetApprovals();resetReview();syncLocal();}); for(const id of ["hostObsName","hostPath"])$(id).addEventListener("input",()=>{plan.resources.delete(event());plan.resetApprovals();resetReview();syncLocal();});
+ $("hostFile").addEventListener("change",safe(async()=>{const gen=++fileGeneration;chosenFile=null;plan.resources.delete(event());plan.resetApprovals();resetReview();syncLocal();const b=plan.select(event());const file=await inspectSelectedFile($("hostFile").files?.[0],b.kind);if(gen!==fileGeneration)throw Error("Selection changed; choose again");chosenFile=file;$("hostFileStatus").textContent=`Selected ${file.name}; SHA-256 ${file.sha256}${file.format?` · ${file.format.seconds.toFixed(1)} sec PCM`:" · executable header only; not trusted"}`;}));
+ $("hostBind").addEventListener("click",safe(()=>{const b=plan.select(event());plan.bind(b.event,b.kind.startsWith("obs.")?{name:$("hostObsName").value}:{path:$("hostPath").value,file:chosenFile});resetReview();show();say("Local binding staged. No resource opened by runtime.");}));
+ $("hostReview").addEventListener("click",safe(()=>{review=plan.review(event());$("hostReviewText").textContent=JSON.stringify(review,null,2);$("hostApprove").disabled=false;$("hostSimulate").disabled=true;}));
+ $("hostApprove").addEventListener("click",safe(()=>{if(!review)throw Error("Review first");plan.approve(review);$("hostApprove").disabled=true;$("hostSimulate").disabled=false;say("Confirmed for this in-memory simulation only.");}));
+ $("hostSimulate").addEventListener("click",safe(()=>{$("hostResult").textContent=JSON.stringify(plan.simulate(event()),null,2);}));
+ $("hostLocalExport").addEventListener("click",safe(()=>download(plan.machine(),"macrohelm-machine-local.json")));
+}
